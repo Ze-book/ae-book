@@ -2,6 +2,18 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://ae-book.fr/</loc>
+    <lastmod>2026-12-04</lastmod>
+  </url>
+  <url>
+    <loc>https://ae-book.fr/?book=bd9a8072-0ced-4f59-bee9-543f6d98a265</loc>
+    <lastmod>2026-12-04</lastmod>
+  </url>
+  <url>
+    <loc>https://ae-book.fr/?book=f8050989-73ed-4449-a0d0-1cc0a7139812</loc>
+    <lastmod>2026-12-04</lastmod>
+  </url>
+  <url>
+    <loc>https://ae-book.fr/?book=9de34c0f-729a-409a-bede-26f158530f82</loc>
     <lastmod>2026-12-03</lastmod>
   </url>
   <url>
