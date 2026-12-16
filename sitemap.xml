@@ -2,7 +2,27 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://ae-book.fr/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://ae-book.fr/?book=899a2639-ce49-4921-b57c-b5f59ac046ac</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://ae-book.fr/?book=da7f152f-6d07-4993-8561-1dfe8a50ffe4</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://ae-book.fr/?book=f8759c3c-1292-4ad5-bb23-4689a87b7269</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://ae-book.fr/?book=dcf4fa09-cace-428c-9d38-06ffd4a82eb1</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://ae-book.fr/?book=9de34c0f-729a-409a-bede-26f158530f82</loc>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://ae-book.fr/?book=aa88c80b-4e86-46ff-9537-81f52ef0597b</loc>
@@ -13,19 +33,7 @@
     <lastmod>2026-12-09</lastmod>
   </url>
   <url>
-    <loc>https://ae-book.fr/?book=9de34c0f-729a-409a-bede-26f158530f82</loc>
-    <lastmod>2026-12-05</lastmod>
-  </url>
-  <url>
     <loc>https://ae-book.fr/?book=6faccbfd-ae13-4cd2-9676-f93d0ec88292</loc>
-    <lastmod>2026-12-05</lastmod>
-  </url>
-  <url>
-    <loc>https://ae-book.fr/?book=f8759c3c-1292-4ad5-bb23-4689a87b7269</loc>
-    <lastmod>2026-12-05</lastmod>
-  </url>
-  <url>
-    <loc>https://ae-book.fr/?book=dcf4fa09-cace-428c-9d38-06ffd4a82eb1</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
@@ -45,10 +53,6 @@
     <lastmod>2026-11-07</lastmod>
   </url>
   <url>
-    <loc>https://ae-book.fr/?book=da7f152f-6d07-4993-8561-1dfe8a50ffe4</loc>
-    <lastmod>2026-11-06</lastmod>
-  </url>
-  <url>
     <loc>https://ae-book.fr/?book=1bae0ae8-7c3c-428a-83f6-cf5b2febd89d</loc>
     <lastmod>2026-10-29</lastmod>
   </url>
@@ -63,10 +67,6 @@
   <url>
     <loc>https://ae-book.fr/?book=0ecf7505-ca17-450b-aff9-fb9bafadaa2c</loc>
     <lastmod>2026-10-16</lastmod>
-  </url>
-  <url>
-    <loc>https://ae-book.fr/?book=899a2639-ce49-4921-b57c-b5f59ac046ac</loc>
-    <lastmod>2026-10-13</lastmod>
   </url>
   <url>
     <loc>https://ae-book.fr/?book=befd1882-9bbc-4ec9-bfb6-61fcff490a17</loc>
