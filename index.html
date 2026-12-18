@@ -180,6 +180,13 @@
   .status-dot { box-shadow: 0 0 0 4px rgba(19,122,114,.10); }
   @media (max-width: 640px) { main { padding-top: 1.75rem !important; } header .max-w-6xl { padding-top: .8rem !important; padding-bottom: .8rem !important; } h1 { font-size: 2rem !important; } .book-card:hover { transform: translateY(-3px) !important; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  /* Mode liseuse : interface volontairement sobre, lisible et rapide. */
+  body.reader-mode { background: #f7f5ef !important; }
+  body.reader-mode > header { display: none; }
+  body.reader-mode main { max-width: 48rem; padding-top: 1.5rem; }
+  body.reader-mode main::before { display: none; }
+  body.reader-mode .tab.active { animation: none; }
+  .reader-download { min-height: 3rem; }
 </style>
 </head>
 <body class="font-body text-ink-800 min-h-screen">
@@ -204,6 +211,7 @@
     </button>
     <nav aria-label="Navigation principale" class="hidden sm:flex items-center gap-6 text-sm font-medium text-ink-600">
       <button onclick="showTab('marketplace')" class="hover:text-ink-900">Explorer</button>
+      <button onclick="showTab('liseuse')" class="hover:text-ink-900">Pour liseuse</button>
       <button onclick="showTab('authors'); loadAuthors()" class="hover:text-ink-900">Auteurs</button>
       <button onclick="showTab('seller')" class="hover:text-ink-900">Vendre un livre</button>
       <button onclick="showTab('stats')" id="statsNavBtn" class="hidden hover:text-ink-900">Statistiques</button>
@@ -217,6 +225,7 @@
   </div>
   <nav aria-label="Navigation mobile" class="sm:hidden flex items-center gap-1 overflow-x-auto border-t border-ink-100 text-xs font-medium text-ink-600 py-2 px-1">
     <button onclick="showTab('marketplace')" class="shrink-0 px-2 py-1">Explorer</button>
+    <button onclick="showTab('liseuse')" class="shrink-0 px-2 py-1">Liseuse</button>
     <button onclick="showTab('authors'); loadAuthors()" class="shrink-0 px-2 py-1">Auteurs</button>
     <button onclick="showTab('seller')" class="shrink-0 px-2 py-1">Vendre</button>
     <button onclick="showTab('stats')" id="statsNavBtnMobile" class="hidden shrink-0 px-2 py-1">Stats</button>
@@ -591,6 +600,26 @@
     <h1 class="font-display text-3xl font-600 text-ink-800 mt-1 mb-6">Ma bibliothèque.</h1>
     <div id="libraryList" class="space-y-3"></div>
     <p id="libraryEmpty" class="hidden text-ink-500 text-center py-16">Tu n'as encore achete aucun livre.</p>
+  </section>
+
+  <!-- ============================= MODE LISEUSE ============================= -->
+  <section id="tab-liseuse" class="tab">
+    <div class="max-w-2xl mx-auto">
+      <div class="flex items-start justify-between gap-4 mb-6">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-widest text-gilt-700">Mode hors ligne</p>
+          <h1 class="font-display text-3xl font-600 text-ink-800 mt-1">Télécharger pour liseuse.</h1>
+        </div>
+        <button onclick="showTab('marketplace')" class="text-sm text-ink-500 underline whitespace-nowrap">Retour au site</button>
+      </div>
+      <div class="bg-paper-100 border border-ink-100 rounded-2xl p-5 mb-6">
+        <h2 class="font-display text-xl font-600 text-ink-800 mb-2">Une lecture confortable, même sans connexion</h2>
+        <p class="text-sm text-ink-600">Télécharge le fichier puis transfère-le sur ta Kindle, Kobo ou autre liseuse. L’EPUB est privilégié lorsqu’il est disponible : le texte s’adapte mieux à la taille de l’écran. Le PDF reste proposé pour les livres qui sont dans ce format.</p>
+        <p class="text-xs text-ink-500 mt-3">Sur Kindle, tu peux envoyer l’EPUB avec « Envoyer vers Kindle » ou par câble USB. Sur Kobo, copie simplement le fichier EPUB dans le dossier <strong>Books</strong>.</p>
+      </div>
+      <div id="liseuseLibraryList" class="space-y-3"></div>
+      <p id="liseuseEmpty" class="hidden text-ink-500 text-center py-16">Connecte-toi pour retrouver tes livres téléchargeables.</p>
+    </div>
   </section>
 
   <!-- ============================= MESSAGERIE TAB ============================= -->
@@ -1601,6 +1630,7 @@ const STATUS_LABEL = {
 function showTab(name) {
   document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
   document.getElementById("tab-" + name).classList.add("active");
+  document.body.classList.toggle("reader-mode", name === "liseuse");
   // On ne garde le lien direct ?book=... dans l'URL que tant qu'on reste sur
   // la fiche du livre ; dès qu'on change d'onglet, on nettoie l'URL et on
   // restaure le titre/les meta par défaut (sinon Google et les partages
@@ -1614,6 +1644,7 @@ function showTab(name) {
   if (name === "stats") loadStatsTab();
   if (name === "forum") { document.getElementById("forumThreadView").classList.add("hidden"); document.getElementById("forumListView").classList.remove("hidden"); currentForumThreadId = null; loadForumThreads(); }
   if (name === "library") loadLibrary();
+  if (name === "liseuse") loadLibrary();
   if (name === "messages") loadMyMessages();
   if (name === "suspended") loadSuspendedBooks();
   if (name === "admin") loadAdminDashboard();
@@ -2201,10 +2232,11 @@ async function openBook(bookId) {
         </div>
       `).join("");
 
+  const readerFormat = (book.file_format || "pdf").toLowerCase() === "epub" ? "EPUB" : "PDF";
   const actionButton = alreadyOwned
     ? `<div class="mt-4 flex gap-2">
          <button onclick="readBook('${book.id}')" class="flex-1 bg-gilt-500 hover:bg-gilt-700 text-white font-medium py-3 rounded-lg transition">Lire en ligne</button>
-         <button onclick="downloadBook('${book.id}', this)" class="flex-1 bg-paper-200 hover:bg-paper-300 text-ink-800 font-medium py-3 rounded-lg transition border border-ink-100">Télécharger</button>
+         <button onclick="downloadBook('${book.id}', this)" class="reader-download flex-1 bg-paper-200 hover:bg-paper-300 text-ink-800 font-medium py-3 rounded-lg transition border border-ink-100">Télécharger pour liseuse (${readerFormat})</button>
        </div>
        <p class="text-xs text-ink-500 mt-2 text-center">Deja dans ta bibliothèque</p>`
     : book.price_cents === 0
@@ -2244,7 +2276,7 @@ async function openBook(bookId) {
         <div class="flex flex-wrap gap-x-4 gap-y-1.5 mt-3 text-xs text-ink-500">
           <span>🔒 Paiement sécurisé</span>
           <span>📖 Lecture en ligne incluse</span>
-          <span>⬇️ Telechargement ${(book.file_format || "pdf").toUpperCase()} immediat</span>
+          <span>⬇️ Téléchargement ${readerFormat} immédiat</span>
           ${book.free_preview_pages > 0 ? `<span>👀 Extrait gratuit (${book.free_preview_pages} pages)</span>` : ""}
           <span>💬 Support par message</span>
         </div>
@@ -2986,13 +3018,14 @@ async function loadLibrary() {
   if (!currentUser) { showTab("auth"); return; }
   const { data: purchases } = await sb
     .from("purchases")
-    .select("*, books(title, cover_path, cover_position, author_name)")
+    .select("*, books(title, cover_path, cover_position, author_name, file_format)")
     .or(`and(buyer_id.eq.${currentUser.id},is_suspended.eq.false),claimed_by_id.eq.${currentUser.id}`)
     .eq("status", "completed")
     .order("created_at", { ascending: false });
 
-  const list = document.getElementById("libraryList");
-  const empty = document.getElementById("libraryEmpty");
+  const liteMode = document.getElementById("tab-liseuse")?.classList.contains("active");
+  const list = document.getElementById(liteMode ? "liseuseLibraryList" : "libraryList");
+  const empty = document.getElementById(liteMode ? "liseuseEmpty" : "libraryEmpty");
 
   if (!purchases || purchases.length === 0) {
     list.innerHTML = "";
@@ -3044,7 +3077,7 @@ async function loadLibrary() {
       </div>
       <div class="flex flex-col gap-2 shrink-0">
         <button onclick="readBook('${p.book_id}')" class="bg-gilt-500 hover:bg-gilt-700 text-white text-sm font-medium px-4 py-2 rounded-lg">${hasProgress ? "Reprendre" : "Lire en ligne"}</button>
-        <button onclick="downloadBook('${p.book_id}', this)" class="bg-paper-200 hover:bg-paper-300 text-ink-800 text-sm font-medium px-4 py-2 rounded-lg border border-ink-100">Télécharger</button>
+        <button onclick="downloadBook('${p.book_id}', this)" class="reader-download bg-paper-200 hover:bg-paper-300 text-ink-800 text-sm font-medium px-4 py-2 rounded-lg border border-ink-100">Télécharger pour liseuse (${(p.books?.file_format || "pdf").toLowerCase() === "epub" ? "EPUB" : "PDF"})</button>
       </div>
     </div>
   `;
@@ -3070,14 +3103,14 @@ async function reassembleChunks(urls, onProgress) {
 // copie du fichier sur l'appareil de l'utilisateur pour une lecture hors-ligne.
 async function downloadBook(bookId, btn) {
   const originalText = btn ? btn.textContent : null;
-  if (btn) { btn.disabled = true; btn.textContent = "Telechargement..."; }
+  if (btn) { btn.disabled = true; btn.textContent = "Préparation du téléchargement..."; }
   try {
     const { data, error } = await invokeEdge("get-download-url", { book_id: bookId, ...(guestAccess ? { guest_access: guestAccess } : {}) });
     if (error) throw new Error(error);
 
     const urls = data.chunks && data.chunks.length > 0 ? data.chunks : [data.url];
     const blob = await reassembleChunks(urls, (i, total) => {
-      if (btn && total > 1) btn.textContent = `Telechargement... (${i}/${total})`;
+      if (btn && total > 1) btn.textContent = `Téléchargement... (${i}/${total})`;
     });
 
     const ext = data.file_format === "epub" ? "epub" : "pdf";
@@ -3806,6 +3839,7 @@ async function showAuthorByName(authorName) {
     const stripeReturn = params.get("stripe_return") === "1";
     const stripeRefresh = params.get("stripe_refresh") === "1";
     const sharedBookId = params.get("book");
+    const readerMode = window.location.pathname.replace(/\/+$/, "") === "/liseuse" || params.get("liseuse") === "1";
   guestAccess = params.get("guest_access");
   window.guestAccessBookId = sharedBookId;
 
@@ -3854,6 +3888,8 @@ async function showAuthorByName(authorName) {
         : "Ton inscription Stripe n'est pas encore terminée. Reprends la configuration pour recevoir tes paiements.";
     }
     history.replaceState({}, "", window.location.pathname);
+  } else if (readerMode) {
+    showTab("liseuse");
   } else if (sharedBookId) {
     // Lien partage vers un livre précis (?book=<id>) : on ouvre directement
     // sa fiche. Si le livre n'existe pas/plus, openBook() ne fait rien et on
